@@ -1,11 +1,30 @@
-name: Hello
+name: .NET CI
 
 on:
   push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  greet:
+  build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - run: echo "Hello CI"
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore dependencies
+        run: dotnet restore GitActions.slnx
+
+      - name: Build
+        run: dotnet build GitActions.slnx --configuration Release --no-restore
+
+      - name: Run tests
+        run: dotnet test GitActions.slnx --configuration Release --no-build --verbosity normal
